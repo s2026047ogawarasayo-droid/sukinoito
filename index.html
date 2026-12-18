@@ -1,0 +1,844 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>和ノ呼吸 - ToDoリスト</title>
+
+    <!-- ========================= -->
+    <!-- 見た目（CSS）             -->
+    <!-- ========================= -->
+    <style>
+
+        /* ページ全体の背景 */
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            min-height: 100vh;
+            box-sizing: border-box;
+
+            color: #252522;
+            font-family: "Yu Gothic", "Meiryo", sans-serif;
+
+            /* 深い緑と墨色の背景 */
+            background-color: #101b18;
+
+            background-image:
+                radial-gradient(
+                    circle at 50% 0%,
+                    rgba(158, 37, 48, 0.25),
+                    transparent 35%
+                ),
+                radial-gradient(
+                    circle at 0% 100%,
+                    rgba(25, 100, 75, 0.35),
+                    transparent 40%
+                ),
+                linear-gradient(
+                    45deg,
+                    #142d24 25%,
+                    transparent 25%,
+                    transparent 75%,
+                    #142d24 75%
+                ),
+                linear-gradient(
+                    45deg,
+                    #142d24 25%,
+                    transparent 25%,
+                    transparent 75%,
+                    #142d24 75%
+                );
+
+            background-size:
+                100% 100%,
+                100% 100%,
+                50px 50px,
+                50px 50px;
+
+            background-position:
+                center,
+                center,
+                0 0,
+                25px 25px;
+
+            background-attachment: fixed;
+        }
+
+        /* アプリ全体 */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        /* ========================= */
+        /* 上部のデザイン             */
+        /* ========================= */
+
+        /* ヘッダー */
+        .header {
+            position: relative;
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #173b2d,
+                    #10251e 60%,
+                    #48191c
+                );
+
+            border: 1px solid #c9a65a;
+            border-radius: 18px;
+
+            padding: 30px 20px;
+            text-align: center;
+
+            box-shadow:
+                0 10px 25px rgba(0, 0, 0, 0.4),
+                inset 0 0 20px rgba(201, 166, 90, 0.08);
+
+            margin-bottom: 25px;
+        }
+
+        /* ヘッダーの光の装飾 */
+        .header::before {
+            content: "";
+
+            position: absolute;
+            width: 180px;
+            height: 180px;
+
+            top: -90px;
+            left: -70px;
+
+            border: 1px solid rgba(201, 166, 90, 0.35);
+            border-radius: 50%;
+
+            box-shadow:
+                0 0 0 15px rgba(201, 166, 90, 0.04),
+                0 0 0 30px rgba(201, 166, 90, 0.04);
+        }
+
+        /* 右側の円形装飾 */
+        .header::after {
+            content: "";
+
+            position: absolute;
+            width: 130px;
+            height: 130px;
+
+            bottom: -70px;
+            right: -40px;
+
+            border: 1px solid rgba(201, 166, 90, 0.35);
+            border-radius: 50%;
+
+            box-shadow:
+                0 0 0 12px rgba(201, 166, 90, 0.04),
+                0 0 0 24px rgba(201, 166, 90, 0.04);
+        }
+
+        /* ヘッダーの小さな文字 */
+        .subtitle {
+            color: #d9c28c;
+            font-size: 12px;
+            letter-spacing: 6px;
+            margin-bottom: 12px;
+        }
+
+        /* タイトル */
+        h1 {
+            color: #ffffff;
+            font-size: 32px;
+            letter-spacing: 5px;
+            margin: 10px 0;
+            font-weight: bold;
+
+            text-shadow:
+                0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+
+        /* タイトルの下の文字 */
+        .header-text {
+            color: #e8e1d3;
+            font-size: 13px;
+            letter-spacing: 4px;
+            margin-top: 15px;
+        }
+
+        /* ========================= */
+        /* 和風の飾り                 */
+        /* ========================= */
+
+        /* 飾りの配置 */
+        .decoration {
+            text-align: center;
+            margin: 20px 0;
+            color: #d0ad62;
+        }
+
+        /* 刀の鍔をイメージした飾り */
+        .tsuba {
+            width: 45px;
+            height: 45px;
+
+            margin: 0 auto;
+
+            border: 3px solid #c9a65a;
+            border-radius: 50%;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background:
+                radial-gradient(
+                    circle,
+                    #48191c 30%,
+                    #142d24 70%
+                );
+
+            box-shadow:
+                0 0 12px rgba(201, 166, 90, 0.25);
+        }
+
+        /* 鍔の中心 */
+        .tsuba-center {
+            width: 12px;
+            height: 12px;
+
+            background-color: #c9a65a;
+            border-radius: 50%;
+        }
+
+        /* ========================= */
+        /* 入力エリア                 */
+        /* ========================= */
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* 入力欄 */
+        #todoInput {
+            flex: 1;
+            min-width: 0;
+
+            padding: 14px;
+
+            font-size: 16px;
+
+            border: 1px solid #c9a65a;
+            border-radius: 8px;
+
+            background-color: #ffffff;
+            color: #222222;
+
+            box-sizing: border-box;
+        }
+
+        /* ボタン共通 */
+        button {
+            background-color: #f1eee7;
+            color: #222222;
+
+            border: 1px solid #b7aa91;
+            border-radius: 8px;
+
+            padding: 10px 16px;
+
+            font-size: 15px;
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s,
+                transform 0.2s;
+        }
+
+        /* ボタンにマウスを乗せたとき */
+        button:hover {
+            background-color: #ddd5c5;
+            transform: translateY(-1px);
+        }
+
+        /* 追加ボタン */
+        #addButton {
+            background-color: #a91f29;
+            color: #ffffff;
+
+            border: 1px solid #7e151d;
+
+            font-weight: bold;
+            letter-spacing: 1px;
+
+            box-shadow:
+                0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 追加ボタンのホバー */
+        #addButton:hover {
+            background-color: #801820;
+        }
+
+        /* フォーカス表示 */
+        input:focus,
+        button:focus {
+            outline: 3px solid #e0b94d;
+            outline-offset: 3px;
+        }
+
+        /* ========================= */
+        /* ToDoリスト                 */
+        /* ========================= */
+
+        /* リスト全体 */
+        #todoList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+
+            background-color: #ffffff;
+
+            border-radius: 12px;
+            border: 1px solid #c9a65a;
+
+            overflow: hidden;
+
+            box-shadow:
+                0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        /* ToDoの1行 */
+        .todo-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            padding: 16px 12px;
+
+            border-bottom: 1px solid #e4dfd4;
+
+            position: relative;
+        }
+
+        /* 最後の行の下線 */
+        .todo-item:last-child {
+            border-bottom: none;
+        }
+
+        /* 左側の和風アクセント */
+        .todo-item::before {
+            content: "";
+
+            width: 3px;
+            height: 25px;
+
+            background-color: #a91f29;
+
+            position: absolute;
+            left: 0;
+            top: 50%;
+
+            transform: translateY(-50%);
+        }
+
+        /* チェックボックス */
+        .todo-checkbox {
+            width: 22px;
+            height: 22px;
+
+            cursor: pointer;
+            flex-shrink: 0;
+
+            accent-color: #205744;
+        }
+
+        /* チェックボックスのフォーカス */
+        .todo-checkbox:focus {
+            outline: 3px solid #e0b94d;
+            outline-offset: 3px;
+        }
+
+        /* ToDoの文字 */
+        .todo-text {
+            flex: 1;
+
+            overflow-wrap: anywhere;
+
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        /* 完了したToDo */
+        .completed {
+            text-decoration: line-through;
+            color: #666666;
+        }
+
+        /* 削除ボタン */
+        .delete-button {
+            flex-shrink: 0;
+            min-height: 44px;
+
+            background-color: #f3f0eb;
+            color: #444444;
+
+            border: 1px solid #c7bca8;
+        }
+
+        /* 削除ボタンのホバー */
+        .delete-button:hover {
+            background-color: #e4d9cb;
+        }
+
+        /* ========================= */
+        /* 件数表示                   */
+        /* ========================= */
+
+        #todoCount {
+            color: #ffffff;
+
+            font-size: 15px;
+
+            margin-top: 20px;
+            padding-left: 5px;
+
+            letter-spacing: 1px;
+        }
+
+        /* ========================= */
+        /* 空のときの表示             */
+        /* ========================= */
+
+        #emptyMessage {
+            background-color: #ffffff;
+            color: #333333;
+
+            text-align: center;
+
+            padding: 25px 15px;
+
+            line-height: 1.8;
+
+            border: 1px solid #c9a65a;
+            border-radius: 12px;
+
+            box-shadow:
+                0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ========================= */
+        /* 下部の装飾                 */
+        /* ========================= */
+
+        .footer-decoration {
+            margin-top: 30px;
+            padding: 20px 10px;
+
+            text-align: center;
+
+            border-top: 1px solid #c9a65a;
+            border-bottom: 1px solid #c9a65a;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    transparent,
+                    rgba(201, 166, 90, 0.08),
+                    transparent
+                );
+        }
+
+        /* 下部の飾り */
+        .footer-symbol {
+            font-size: 25px;
+            letter-spacing: 12px;
+            margin-bottom: 10px;
+        }
+
+        /* 下部の文字 */
+        .footer-text {
+            color: #d9c28c;
+            font-size: 12px;
+            letter-spacing: 4px;
+        }
+
+        /* ========================= */
+        /* スマホ対応                 */
+        /* ========================= */
+
+        @media (max-width: 400px) {
+
+            body {
+                padding: 15px 10px;
+            }
+
+            .header {
+                padding: 20px 10px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .input-area {
+                gap: 6px;
+            }
+
+            #todoInput {
+                padding: 12px 8px;
+            }
+
+            button {
+                padding: 10px;
+            }
+
+            .todo-item {
+                gap: 8px;
+                padding: 14px 8px;
+            }
+
+            .todo-text {
+                font-size: 15px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================= -->
+    <!-- 画面の部品（HTML）        -->
+    <!-- ========================= -->
+
+    <div class="container">
+
+        <!-- 上部のタイトルエリア -->
+        <div class="header">
+
+            <div class="subtitle">
+                WA NO KOKYU
+            </div>
+
+            <h1>
+                和ノ呼吸
+            </h1>
+
+            <div class="header-text">
+                TO DO LIST
+            </div>
+
+        </div>
+
+        <!-- 刀の鍔をイメージした飾り -->
+        <div class="decoration">
+
+            <div class="tsuba">
+                <div class="tsuba-center"></div>
+            </div>
+
+        </div>
+
+        <!-- 入力欄と追加ボタン -->
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="todoInput"
+                placeholder="やることを入力"
+                aria-label="やることを入力"
+            >
+
+            <button id="addButton">
+                追加
+            </button>
+
+        </div>
+
+        <!-- やること一覧 -->
+        <ul id="todoList"></ul>
+
+        <!-- やることがないとき -->
+        <p id="emptyMessage">
+            ✦<br>
+            まだやることがありません。<br>
+            上の欄に入力して追加しましょう。
+        </p>
+
+        <!-- 残りの件数 -->
+        <p id="todoCount"></p>
+
+        <!-- 下部の装飾 -->
+        <div class="footer-decoration">
+
+            <div class="footer-symbol">
+                🌸　🎴　🌸
+            </div>
+
+            <div class="footer-text">
+                WA NO KOKYU
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- 動き（JavaScript）        -->
+    <!-- ========================= -->
+
+    <script>
+
+        // やることを保存する配列
+        let todos = [];
+
+        // HTMLの部品を取得する
+        const todoInput = document.getElementById("todoInput");
+        const addButton = document.getElementById("addButton");
+        const todoList = document.getElementById("todoList");
+        const emptyMessage = document.getElementById("emptyMessage");
+        const todoCount = document.getElementById("todoCount");
+
+
+        // =========================
+        // 保存したデータを読み込む
+        // =========================
+
+        try {
+
+            const savedTodos = localStorage.getItem("todos");
+
+            if (savedTodos !== null) {
+
+                const loadedTodos = JSON.parse(savedTodos);
+
+                // 配列として正しく保存されている場合だけ読み込む
+                if (Array.isArray(loadedTodos)) {
+                    todos = loadedTodos;
+                }
+
+            }
+
+        } catch (error) {
+
+            // 読み込みに失敗してもアプリを止めない
+            todos = [];
+
+        }
+
+
+        // =========================
+        // やることを保存する関数
+        // =========================
+
+        function saveTodos() {
+
+            try {
+
+                localStorage.setItem("todos", JSON.stringify(todos));
+
+            } catch (error) {
+
+                // 保存に失敗してもアプリを止めない
+
+            }
+
+        }
+
+
+        // =========================
+        // 一覧を画面に表示する関数
+        // =========================
+
+        function showTodos() {
+
+            // 一覧をいったん空にする
+            todoList.innerHTML = "";
+
+            // 未完了の数を数える
+            let remaining = 0;
+
+
+            // やることを1件ずつ表示する
+            todos.forEach(function(todo, index) {
+
+                // 未完了なら残りの数を増やす
+                if (!todo.completed) {
+                    remaining++;
+                }
+
+                // 1行分の部品を作る
+                const li = document.createElement("li");
+                li.className = "todo-item";
+
+
+                // チェックボックスを作る
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.className = "todo-checkbox";
+                checkbox.checked = todo.completed;
+
+                checkbox.setAttribute(
+                    "aria-label",
+                    todo.text + "を完了にする"
+                );
+
+
+                // チェックされたときの処理
+                checkbox.addEventListener("change", function() {
+
+                    todo.completed = checkbox.checked;
+
+                    saveTodos();
+                    showTodos();
+
+                });
+
+
+                // やることの文字を表示する
+                const text = document.createElement("span");
+
+                text.className = "todo-text";
+
+                // 入力した文字を安全に表示する
+                text.textContent = todo.text;
+
+
+                // 完了したときは取り消し線をつける
+                if (todo.completed) {
+                    text.classList.add("completed");
+                }
+
+
+                // 削除ボタンを作る
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "削除";
+                deleteButton.className = "delete-button";
+
+
+                // 削除ボタンを押したときの処理
+                deleteButton.addEventListener("click", function() {
+
+                    todos.splice(index, 1);
+
+                    saveTodos();
+                    showTodos();
+
+                });
+
+
+                // 部品を左から順番に並べる
+                li.appendChild(checkbox);
+                li.appendChild(text);
+                li.appendChild(deleteButton);
+
+
+                // 一覧に追加する
+                todoList.appendChild(li);
+
+            });
+
+
+            // やることがないときはメッセージを表示する
+            if (todos.length === 0) {
+
+                emptyMessage.style.display = "block";
+
+            } else {
+
+                emptyMessage.style.display = "none";
+
+            }
+
+
+            // 件数を表示する
+            if (todos.length === 0) {
+
+                todoCount.textContent = "";
+
+            } else {
+
+                todoCount.textContent =
+                    "残り " + remaining + " 件（全部で " + todos.length + " 件）";
+
+            }
+
+        }
+
+
+        // =========================
+        // やることを追加する関数
+        // =========================
+
+        function addTodo() {
+
+            // 入力した文字の前後の空白を取り除く
+            const text = todoInput.value.trim();
+
+
+            // 空欄なら追加しない
+            if (text === "") {
+                return;
+            }
+
+
+            // 新しいやることを配列に追加する
+            todos.push({
+                text: text,
+                completed: false
+            });
+
+
+            // 保存して画面を更新する
+            saveTodos();
+            showTodos();
+
+
+            // 入力欄を空にする
+            todoInput.value = "";
+
+
+            // 入力欄にカーソルを戻す
+            todoInput.focus();
+
+        }
+
+
+        // =========================
+        // 追加ボタンを押したとき
+        // =========================
+
+        addButton.addEventListener("click", addTodo);
+
+
+        // =========================
+        // Enterキーを押したとき
+        // =========================
+
+        todoInput.addEventListener("keydown", function(event) {
+
+            if (event.key === "Enter") {
+                addTodo();
+            }
+
+        });
+
+
+        // =========================
+        // 最初に一覧を表示する
+        // =========================
+
+        showTodos();
+
+    </script>
+
+</body>
+</html>
